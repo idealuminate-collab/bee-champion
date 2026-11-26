@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>BeeChamp 2027 — Kid's Spelling Bee Quiz Studio</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f59e0b">
+
+  <!-- Apple iPad / iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BeeChamp">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-honeycomb" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🐝</div>
+        <div>
+          <h1 class="brand-title">BeeChamp <span class="year-pill">2027</span></h1>
+          <p class="brand-sub">Spelling Bee Practice Stage</p>
+        </div>
+      </div>
+
+      <div class="hud-stats" aria-label="Player progress">
+        <div class="stat-pill" title="Current Rank">
+          <span class="stat-icon">🍯</span>
+          <span id="hud-rank">Seedling Speller</span>
+        </div>
+        <div class="stat-pill" title="Total XP">
+          <span class="stat-icon">⭐</span>
+          <span id="hud-xp">0 XP</span>
+        </div>
+        <div class="stat-pill" title="Best Streak">
+          <span class="stat-icon">🔥</span>
+          <span id="hud-streak">0 Streak</span>
+        </div>
+        <button id="sfx-toggle" class="icon-btn" type="button" aria-label="Toggle sound effects" title="Toggle sound effects">
+          🔊 SFX On
+        </button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Main sections">
+      <button class="nav-tab active" data-view="quiz" type="button">🎤 Quiz Stage</button>
+      <button class="nav-tab" data-view="study" type="button">📚 Study Deck</button>
+      <button class="nav-tab" data-view="import" type="button">📥 Import 2027 List <span id="nav-custom-count" class="mini-badge hidden">0</span></button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: QUIZ STAGE ==================== -->
+    <section id="view-quiz" class="view active">
+      <!-- Setup Panel -->
+      <div id="quiz-setup" class="card setup-card">
+        <div class="setup-header">
+          <div>
+            <h2>Step Up to the Microphone!</h2>
+            <p class="muted">Pick your 2027 bee tier and quiz mode, then listen to the pronouncer.</p>
+          </div>
+          <div class="voice-controls-mini">
+            <label for="voice-select" class="small-label">Pronouncer Voice</label>
+            <select id="voice-select" class="select-input"></select>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <h3 class="section-label">1. Choose Quiz Mode</h3>
+          <div class="mode-grid" role="radiogroup" aria-label="Quiz mode">
+            <button class="choice-card selected" data-mode="classic" type="button">
+              <span class="choice-emoji">🐝</span>
+              <span class="choice-title">Bee Stage</span>
+              <span class="choice-desc">Classic Scripps-style round with definition, sentence &amp; origin buttons.</span>
+            </button>
+            <button class="choice-card" data-mode="lightning" type="button">
+              <span class="choice-emoji">⚡</span>
+              <span class="choice-title">60s Lightning</span>
+              <span class="choice-desc">Beat the clock! Spell as many words as you can in 60 seconds.</span>
+            </button>
+            <button class="choice-card" data-mode="tricky" type="button">
+              <span class="choice-emoji">🔁</span>
+              <span class="choice-title">Tricky Words Jar</span>
+              <span class="choice-desc">Drill words you missed before (<strong id="tricky-count-label">0</strong> waiting).</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <h3 class="section-label">2. Choose 2027 Word Pool</h3>
+          <div id="tier-grid" class="tier-grid" role="radiogroup" aria-label="Difficulty tier">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <div class="setup-options">
+            <div class="option-group" id="round-length-group">
+              <label for="round-length" class="small-label">Words per Round</label>
+              <select id="round-length" class="select-input">
+                <option value="10" selected>10 Words (Quick)</option>
+                <option value="15">15 Words (Standard)</option>
+                <option value="25">25 Words (Bee Marathon)</option>
+                <option value="all">All Words in Pool</option>
+              </select>
+            </div>
+            <div class="option-group">
+              <label for="speech-rate" class="small-label">Voice Speed</label>
+              <select id="speech-rate" class="select-input">
+                <option value="0.92" selected>Normal</option>
+                <option value="0.72">Slow &amp; Clear</option>
+                <option value="1.05">Fast</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-pills">
+            <label class="toggle-pill">
+              <input type="checkbox" id="opt-autospeak" checked>
+              <span>Auto-speak each word</span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="opt-letterboxes" checked>
+              <span>Show letter-length tiles</span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="opt-keyboard">
+              <span>On-screen keyboard</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button id="start-quiz-btn" class="btn btn-primary btn-xl" type="button">
+            🎤 Start Spelling Bee
+          </button>
+        </div>
+
+        <div class="badges-panel">
+          <h3 class="section-label">Your Trophy Shelf</h3>
+          <div id="badges-grid" class="badges-grid"></div>
+        </div>
+      </div>
+
+      <!-- Active Stage Panel -->
+      <div id="quiz-active" class="card stage-card hidden">
+        <div class="stage-top">
+          <div class="stage-meta">
+            <span id="stage-tier-badge" class="tier-tag">One Bee</span>
+            <span id="stage-source-badge" class="source-tag hidden">2027 Sample</span>
+            <span id="stage-progress-text" class="progress-text">Word 1 of 10</span>
+          </div>
+          <div class="stage-right-meta">
+            <span id="stage-timer" class="timer-pill hidden">⏱️ 60s</span>
+            <span id="stage-streak" class="streak-pill">🔥 0</span>
+            <button id="quit-quiz-btn" class="btn btn-ghost btn-sm" type="button">Exit Round</button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="stage-progress-bar" class="progress-fill" style="width: 10%"></div>
+        </div>
+
+        <div class="pronouncer-box">
+          <div class="pronouncer-visual">
+            <div id="bee-speaker-avatar" class="bee-avatar" aria-hidden="true">🐝</div>
+            <div class="sound-waves" id="sound-waves" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="pronouncer-actions">
+            <button id="btn-hear-word" class="btn btn-amber btn-lg" type="button">
+              🔊 Hear Word
+            </button>
+            <button id="btn-hear-slow" class="btn btn-soft" type="button" title="Hear slowly">
+              🐢 Slow
+            </button>
+          </div>
+          <p id="speech-fallback-note" class="speech-note hidden">
+            Speech audio is unavailable in this browser — use the Definition &amp; Sentence clues below!
+          </p>
+        </div>
+
+        <div class="ask-pronouncer">
+          <span class="ask-label">Ask the Pronouncer:</span>
+          <div class="ask-buttons">
+            <button class="btn btn-clue" data-clue="definition" type="button">📖 Definition</button>
+            <button class="btn btn-clue" data-clue="sentence" type="button">💬 Sentence</button>
+            <button class="btn btn-clue" data-clue="origin" type="button">🌍 Origin &amp; Type</button>
+            <button class="btn btn-clue" data-clue="tip" type="button">💡 Spelling Tip</button>
+          </div>
+        </div>
+
+        <div id="clue-drawer" class="clue-drawer hidden" aria-live="polite"></div>
+
+        <form id="spell-form" class="spell-form" autocomplete="off">
+          <div id="letter-tiles-preview" class="letter-tiles" aria-hidden="true"></div>
+
+          <label for="spell-input" class="sr-only">Type your spelling</label>
+          <div class="input-row">
+            <input
+              id="spell-input"
+              class="spell-input"
+              type="text"
+              placeholder="Type the word here..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="done"
+            >
+            <button id="submit-spell-btn" class="btn btn-primary btn-lg" type="submit">
+              Check ✨
+            </button>
+          </div>
+        </form>
+
+        <div id="onscreen-keyboard" class="keyboard hidden" aria-label="On-screen spelling keyboard"></div>
+
+        <div id="feedback-box" class="feedback-box hidden" aria-live="assertive">
+          <div class="feedback-main">
+            <div id="feedback-icon" class="feedback-icon">🎉</div>
+            <div class="feedback-copy">
+              <h3 id="feedback-title">Spot on!</h3>
+              <p id="feedback-subtitle"></p>
+            </div>
+          </div>
+          <div id="letter-diff" class="letter-diff hidden"></div>
+          <div class="feedback-extra" id="feedback-extra"></div>
+          <div class="feedback-actions">
+            <button id="next-word-btn" class="btn btn-primary btn-lg" type="button">
+              Next Word →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round Summary Panel -->
+      <div id="quiz-summary" class="card summary-card hidden">
+        <div class="summary-hero">
+          <div id="summary-trophy" class="summary-trophy">🏆</div>
+          <h2 id="summary-heading">Great Spelling!</h2>
+          <p id="summary-subheading" class="muted"></p>
+        </div>
+
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span class="sum-val" id="sum-score">0/0</span>
+            <span class="sum-lbl">Correct</span>
+          </div>
+          <div class="summary-stat">
+            <span class="sum-val" id="sum-accuracy">0%</span>
+            <span class="sum-lbl">Accuracy</span>
+          </div>
+          <div class="summary-stat">
+            <span class="sum-val" id="sum-xp">+0</span>
+            <span class="sum-lbl">XP Earned</span>
+          </div>
+          <div class="summary-stat">
+            <span class="sum-val" id="sum-streak">0</span>
+            <span class="sum-lbl">Best Streak</span>
+          </div>
+        </div>
+
+        <div id="summary-new-badges" class="new-badges hidden"></div>
+
+        <div class="summary-review">
+          <h3>Round Review</h3>
+          <div id="summary-list" class="review-list"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button id="play-again-btn" class="btn btn-primary btn-lg" type="button">🔁 Play Another Round</button>
+          <button id="drill-missed-btn" class="btn btn-amber btn-lg hidden" type="button">🎯 Drill Missed Words</button>
+          <button id="back-setup-btn" class="btn btn-soft btn-lg" type="button">⚙️ Change Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDY DECK ==================== -->
+    <section id="view-study" class="view hidden">
+      <div class="card">
+        <div class="study-header">
+          <div>
+            <h2>2027 Study Deck &amp; Flashcards</h2>
+            <p class="muted">Explore words by Scripps tier, hear pronunciations, and mark mastered words.</p>
+          </div>
+          <div class="study-filters">
+            <input id="study-search" class="select-input search-box" type="search" placeholder="Search word, origin, or meaning...">
+            <select id="study-tier-filter" class="select-input">
+              <option value="all">All Tiers</option>
+              <option value="one-bee">One Bee (2027 Official)</option>
+              <option value="two-bee">Two Bee (2027 Official)</option>
+              <option value="three-bee">Three Bee (2027 Official)</option>
+              <option value="new-2027">✨ New for 2027</option>
+              <option value="championship">Championship Bonus</option>
+              <option value="custom">My Imported Words</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="study-count-bar" class="study-count-bar"></div>
+        <div id="study-grid" class="study-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: IMPORT 2027 LIST ==================== -->
+    <section id="view-import" class="view hidden">
+      <div class="card import-card">
+        <h2>Import Your School’s Official 2027 Word List</h2>
+        <p class="muted">
+          Because the complete copyrighted 2026–2027 Scripps <em>School Spelling Bee Study List</em> (450 words)
+          and <em>Words of the Champions</em> (4,000 words) are distributed through enrolled schools and the official Word Club app,
+          you can paste or upload your packet words right here to quiz on every single one of them!
+        </p>
+
+        <div class="import-grid">
+          <div class="import-form">
+            <label for="import-tier" class="small-label">Assign Imported Words to Tier</label>
+            <select id="import-tier" class="select-input">
+              <option value="one-bee">One Bee (Grades 1–3)</option>
+              <option value="two-bee" selected>Two Bee (Grades 4–5)</option>
+              <option value="three-bee">Three Bee (Grades 6–8)</option>
+              <option value="championship">Championship Vault</option>
+            </select>
+
+            <label for="import-textarea" class="small-label" style="margin-top: 12px;">
+              Paste Words (one per line, comma-separated, or CSV: <code>word,definition,sentence,origin</code>)
+            </label>
+            <textarea
+              id="import-textarea"
+              class="import-textarea"
+              rows="8"
+              placeholder="Example:
+hypothesis
+reassurance
+undulating,Moving in gentle waves,The undulating hills glowed gold.,Latin
+brazier"
+            ></textarea>
+
+            <div class="import-buttons">
+              <label class="btn btn-soft file-upload-btn">
+                📄 Upload .TXT / .CSV
+                <input id="import-file" type="file" accept=".txt,.csv" hidden>
+              </label>
+              <button id="import-add-btn" class="btn btn-primary" type="button">➕ Add Words to My List</button>
+            </div>
+            <p id="import-status" class="import-status" aria-live="polite"></p>
+          </div>
+
+          <div class="import-manage">
+            <div class="manage-head">
+              <h3>My Imported Words (<span id="custom-total-count">0</span>)</h3>
+              <div class="manage-actions">
+                <button id="quiz-custom-now-btn" class="btn btn-amber btn-sm" type="button" disabled>🎤 Quiz These Now</button>
+                <button id="export-custom-btn" class="btn btn-soft btn-sm" type="button" disabled>⬇️ Export CSV</button>
+                <button id="clear-custom-btn" class="btn btn-danger-soft btn-sm" type="button" disabled>🗑️ Clear</button>
+              </div>
+            </div>
+            <div id="custom-word-list" class="custom-word-list">
+              <p class="empty-msg">No custom words imported yet. Paste words on the left to build your school list!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>BeeChamp 2027</strong> · Built for 2026–2027 Spelling Bee practice across One Bee, Two Bee, Three Bee &amp; Championship tiers.
+      Progress and custom lists stay saved privately in your browser.
+    </p>
+  </footer>
+
+  <script>
+    // Register Service Worker for offline iPad PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

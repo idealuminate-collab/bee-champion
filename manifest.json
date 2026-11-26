@@ -1,0 +1,33 @@
+{
+  "name": "BeeChamp 2027 — Spelling Bee Quiz",
+  "short_name": "BeeChamp",
+  "description": "Kid-friendly spelling bee practice app with all 4,000+ official 2027 Words of the Champions.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffaf0",
+  "theme_color": "#f59e0b",
+  "categories": ["education", "kids"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
