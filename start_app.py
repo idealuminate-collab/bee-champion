@@ -1,27 +1,24 @@
-"""Simple local launcher for BeeChamp 2027 Spelling Bee Web App."""
-
 import http.server
 import os
 import socketserver
-import webbrowser
 from pathlib import Path
 
-PORT = 8001
 ROOT = Path(__file__).resolve().parent
 
+PORT = int(os.environ.get("PORT", 8001))
 
-def main() -> None:
+def main():
     os.chdir(ROOT)
+
     handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("127.0.0.1", PORT), handler) as httpd:
-        url = f"http://127.0.0.1:{PORT}/"
-        print(f"BeeChamp 2027 running at {url} (Press Ctrl+C to stop)")
-        webbrowser.open(url)
+
+    with socketserver.TCPServer(("0.0.0.0", PORT), handler) as httpd:
+        print(f"BeeChamp 2027 running on port {PORT}")
+
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
-            print("\nStopped BeeChamp 2027.")
-
+            print("Stopped BeeChamp 2027.")
 
 if __name__ == "__main__":
     main()
